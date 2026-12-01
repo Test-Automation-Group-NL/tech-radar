@@ -1,0 +1,46 @@
+---
+name: "Property-Based Testing"
+ring: "Assess"
+isNew: "TRUE"
+status: "New"
+---
+
+<h4>Description:</h4>
+<p>
+  Property-based testing flips the usual way of writing tests. Instead of choosing example inputs, you describe
+  properties that must hold for every valid input, such as "decoding an encoded value gives back the original". A
+  library generates hundreds of inputs to break the property and shrinks any failure to the smallest case that still
+  fails. This makes it very good at finding edge cases nobody thought of.
+</p>
+<p>
+  The idea is now reaching the UI: Bombadil (github.com/antithesishq/bombadil) explores a web app on its own and
+  checks properties you write in TypeScript.
+</p>
+
+<h4>Pros:</h4>
+<ul>
+  <li><strong>Finds unexpected edge cases:</strong> Generated inputs reach combinations that hand-written examples
+    rarely cover.</li>
+  <li><strong>Minimal failing examples:</strong> Shrinking reduces a failure to the smallest input that reproduces
+    it, which makes debugging faster.</li>
+  <li><strong>Complements existing tests:</strong> It works alongside example-based unit, API and end-to-end tests
+    rather than replacing them.</li>
+</ul>
+
+<h4>Cons:</h4>
+<ul>
+  <li><strong>Learning curve:</strong> Finding good properties takes practice, and weak properties give false
+    confidence.</li>
+  <li><strong>Custom generators:</strong> Realistic domain data often needs custom input generators.</li>
+  <li><strong>Longer runs:</strong> Hundreds of cases per property make test runs slower than a single example.</li>
+  <li><strong>Early for UI testing:</strong> Tools such as Bombadil are still very young.</li>
+</ul>
+
+<h4>Conclusion:</h4>
+<p>
+  Property-based testing is a proven technique with mature libraries in most languages, yet it is still rarely used
+  in test automation teams. It is especially valuable for parsers, calculations, validation rules and state
+  machines, where the possible inputs are too many to cover with examples. The step to UI testing is promising but
+  early.<br />
+  We recommend assessing it: start with one module where edge cases matter and see what it finds.
+</p>
