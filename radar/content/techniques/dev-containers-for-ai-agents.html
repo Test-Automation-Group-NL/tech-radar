@@ -1,6 +1,6 @@
 ---
 name: "Dev Containers for AI Agents"
-ring: "Assess"
+ring: "Trial"
 isNew: "TRUE"
 status: "New"
 ---
@@ -10,18 +10,23 @@ status: "New"
   Coding agents such as Claude Code and Codex are most useful when they can work on their own: running commands,
   installing packages and executing tests without asking for approval at every step. On your own machine that is
   risky, because the agent runs with your privileges and can reach your files, SSH keys, credentials and repositories.
-  Approval prompts only partly help, because the full consequences of a command are not always clear.<br />
+  Approval prompts only partly help, because the full consequences of a command are not always clear, and issues, web
+  pages or dependencies the agent reads can contain hidden instructions.<br />
   A dev container (the <code>.devcontainer</code> setup used by VS Code and GitHub Codespaces) limits what the agent
-  can reach. It gets its own filesystem, user and network rules, so you can let it run freely. The worst case is a
-  broken container that you throw away.
+  can reach. It gets its own filesystem, user and network rules, so you can let it run freely. Set up well, the damage
+  usually stays inside a container that you can throw away.
 </p>
 <p>
   A container alone is not enough: a protection only counts if the agent cannot change it. A good setup:
 </p>
 <ul>
-  <li>keeps the sandbox configuration out of the agent's reach;</li>
-  <li>allows network traffic only to an allowlist, such as GitHub, package registries and the model API;</li>
-  <li>gives the agent scoped, short-lived tokens, never your own login;</li>
+  <li>has no writable mounts from your machine and no Docker socket: the code is cloned inside the container and
+    leaves only through a push;</li>
+  <li>keeps the sandbox configuration out of the agent's reach, for example in a prebuilt image or a separate
+    repository the agent cannot push to;</li>
+  <li>allows network traffic only to an allowlist, such as GitHub, package registries and the model API, enforced
+    outside the agent's container, for example by a proxy;</li>
+  <li>keeps real secrets out: only scoped, short-lived tokens, never your own login;</li>
   <li>uses branch protection, so the agent's work reaches <code>main</code> only after human review;</li>
   <li>checks at startup that the sandbox blocks what it should, such as unlisted websites and your own Git login, and
     stops if it does not.</li>
@@ -29,14 +34,14 @@ status: "New"
 
 <h4>Pros:</h4>
 <ul>
-  <li><strong>Autonomy without the risk:</strong> Agents can run, test and commit without approval prompts. You can
-    let one write a test suite, run it and fix the failures while you work on something else. If it deletes the wrong
-    files or installs something broken, only the container is affected and your machine stays out of reach.</li>
-  <li><strong>Matches your project:</strong> You choose the image and toolchain, so the agent uses the same runtime,
-    browsers and test runner as your CI. Test results from the agent then mean the same as results from the
-    pipeline.</li>
-  <li><strong>Shareable and reproducible:</strong> The setup lives in version control, so every colleague gets the same
-    sandbox in minutes. Each fresh container starts without leftovers from earlier sessions.</li>
+  <li><strong>Autonomy with far less risk:</strong> Agents can run, test and commit without approval prompts. You can
+    let one
+    write a test suite, run it and fix the failures while you work on something else. With the setup above, deleting
+    the wrong files or installing something broken only affects the container, not your machine.</li>
+  <li><strong>Matches your project:</strong> Use the same image as your CI, and the agent works with the same runtime,
+    browsers and test runner. Test results from the agent then mean the same as results from the pipeline.</li>
+  <li><strong>Shareable and reproducible:</strong> The setup lives in a shared image or repository, so every colleague
+    gets the same sandbox in minutes. Each fresh container starts without leftovers from earlier sessions.</li>
 </ul>
 
 <h4>Cons:</h4>
@@ -44,8 +49,10 @@ status: "New"
   <li><strong>Effort to set up, discipline to maintain:</strong> You will never make it fully watertight, so decide
     where a workable boundary lies. Then keep it up: renew the agent's tokens and update pinned versions on
     purpose.</li>
-  <li><strong>Slower daily workflow:</strong> Each branch needs a fresh container: build it, clone the repository and
-    install dependencies and browsers again. Your own tools and settings are not in it by default.</li>
+  <li><strong>Less convenient workflow:</strong> Your IDE and machine do not see the code, and anything not pushed is
+    lost when the container goes.</li>
+  <li><strong>No Docker inside:</strong> Tests that use Testcontainers do not run unless you give the agent Docker
+    access, which undoes much of the isolation.</li>
   <li><strong>Does not protect your data:</strong> Everything the agent reads, including test data, is sent to the
     model provider. You are still responsible for keeping customer data and secrets out.</li>
   <li><strong>Protects your machine, not your code:</strong> The agent can still install a bad package or write wrong
@@ -54,11 +61,11 @@ status: "New"
 
 <h4>Conclusion:</h4>
 <p>
-  Dev containers give an agent room to work without giving it your machine, at the cost of setup time and a slower
-  workflow. Alternatives
-  such as Docker Sandboxes, an agent's built-in sandbox mode or a cloud environment follow the same idea with less
-  control and less setup.<br />
-  We recommend assessing it: start from Anthropic's
-  <a href="https://docs.anthropic.com/en/docs/claude-code/devcontainer">reference dev container for Claude Code</a>,
-  try it on one project, and decide which risks you accept and which you want to close.
+  Dev containers give an agent room to work without giving it your machine, at the cost of setup effort and a less
+  convenient workflow. Docker Sandboxes and an agent's built-in sandbox mode follow the same idea with less control and
+  less setup. For teams, short-lived cloud workers per task go further, with central network and secret policy.<br />
+  We recommend trying it: start from Anthropic's
+  <a href="https://code.claude.com/docs/en/devcontainer">reference dev container for Claude Code</a>, use it on a real
+  project, and harden it with the points above: no host mounts, network rules enforced outside the container and no
+  real secrets inside.
 </p>
