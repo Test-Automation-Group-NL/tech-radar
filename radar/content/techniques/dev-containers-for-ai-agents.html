@@ -13,8 +13,8 @@ status: "New"
   Approval prompts only partly help, because the full consequences of a command are not always clear, and issues, web
   pages or dependencies the agent reads can contain hidden instructions.<br />
   A dev container (the <code>.devcontainer</code> setup used by VS Code and GitHub Codespaces) limits what the agent
-  can reach. It gets its own filesystem, user and network rules, so you can let it run freely. Set up well, the damage
-  usually stays inside a container that you can throw away.
+  can reach. It gets its own filesystem, user and network rules, so you can let it run with far less supervision. Set
+  up well, the damage usually stays inside a container that you can throw away.
 </p>
 <p>
   A container alone is not enough: a protection only counts if the agent cannot change it. A good setup:
@@ -35,9 +35,8 @@ status: "New"
 <h4>Pros:</h4>
 <ul>
   <li><strong>Autonomy with far less risk:</strong> Agents can run, test and commit without approval prompts. You can
-    let one
-    write a test suite, run it and fix the failures while you work on something else. With the setup above, deleting
-    the wrong files or installing something broken only affects the container, not your machine.</li>
+    let one write a test suite, run it and fix the failures while you work on something else. With the setup above,
+    deleting the wrong files or installing something broken only affects the container, not your machine.</li>
   <li><strong>Matches your project:</strong> Use the same image as your CI, and the agent works with the same runtime,
     browsers and test runner. Test results from the agent then mean the same as results from the pipeline.</li>
   <li><strong>Shareable and reproducible:</strong> The setup lives in a shared image or repository, so every colleague
